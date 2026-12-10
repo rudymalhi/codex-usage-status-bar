@@ -11,6 +11,7 @@ function host() {
   const item = { show() {}, dispose() {} };
   const commands = new Map();
   const timers = new Map();
+  const timeouts = new Map();
   const requests = [];
   const executed = [];
   let changed;
@@ -82,15 +83,25 @@ function host() {
     clearInterval(token) {
       timers.delete(token);
     },
+    setTimeout(callback, milliseconds) {
+      const token = {};
+      timeouts.set(token, { callback, milliseconds });
+      return token;
+    },
+    clearTimeout(token) {
+      timeouts.delete(token);
+    },
   });
   module.exports.activate(context);
   return {
     item,
     requests,
     timers,
+    timeouts,
     executed,
     openSettings: () => commands.get("codexUsage.openSettings")(),
     refresh: () => commands.get("codexUsage.refresh")(),
+    toggleTooltip: () => commands.get("codexUsage.toggleTooltip")(),
     changeTheme(kind) {
       vscode.window.activeColorTheme = { kind };
       themeChanged();
@@ -110,6 +121,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 test("startup renders usage, skips overlapping refreshes, and replaces stale usage on failure", async () => {
   const app = host();
   assert.equal(app.requests.length, 1);
+  assert.equal(app.item.text, "$(codex-usage-0)");
   app.openSettings();
   assert.deepEqual(app.executed[0], [
     "workbench.action.openSettings",
@@ -122,7 +134,7 @@ test("startup renders usage, skips overlapping refreshes, and replaces stale usa
     rateLimits: { primary: { usedPercent: 12, windowDurationMins: 300 } },
   });
   await flush();
-  assert.equal(app.item.text, "Codex: 5h 12%");
+  assert.equal(app.item.text, "$(codex-usage-10)");
   assert.match(app.item.tooltip.value, /data:image\/svg\+xml;base64/);
   assert.deepEqual(Array.from(app.item.tooltip.isTrusted.enabledCommands), [
     "codexUsage.refresh",
@@ -135,7 +147,7 @@ test("startup renders usage, skips overlapping refreshes, and replaces stale usa
   const refresh = app.refresh();
   app.requests[1].reject(new Error("offline"));
   await refresh;
-  assert.equal(app.item.text, "$(warning) Codex");
+  assert.equal(app.item.text, "$(codex-usage-0)");
   assert.match(app.item.tooltip, /offline/);
   app.dispose();
 });
@@ -145,11 +157,13 @@ test("highlights ahead-of-period usage and clears the highlight on recovery or f
   const reset = Date.now() / 1000 + 150 * 60;
   app.requests[0].resolve({ rateLimits: { primary: { usedPercent: 75, windowDurationMins: 300, resetsAt: reset } } });
   await flush();
+  assert.equal(app.item.text, "$(codex-usage-80)");
   assert.equal(app.item.backgroundColor.id, "statusBarItem.warningBackground");
   assert.match(app.item.accessibilityInformation.label, /usage ahead of period/);
   let refresh = app.refresh();
   app.requests[1].resolve({ rateLimits: { primary: { usedPercent: 25, windowDurationMins: 300, resetsAt: reset } } });
   await refresh;
+  assert.equal(app.item.text, "$(codex-usage-30)");
   assert.equal(app.item.backgroundColor, undefined);
   refresh = app.refresh();
   app.requests[2].resolve({ rateLimits: { primary: { usedPercent: 75, windowDurationMins: 300, resetsAt: reset } } });
@@ -158,6 +172,7 @@ test("highlights ahead-of-period usage and clears the highlight on recovery or f
   app.requests[3].reject(new Error("offline"));
   await refresh;
   assert.equal(app.item.backgroundColor, undefined);
+  assert.equal(app.item.text, "$(codex-usage-0)");
   app.dispose();
 });
 
@@ -171,7 +186,7 @@ test("settings restart cancels the old request and ignores its result; dispose c
   await flush();
   app.requests[1].resolve({ rateLimits: { primary: { usedPercent: 7 } } });
   await flush();
-  assert.equal(app.item.text, "Codex: Primary 7%");
+  assert.equal(app.item.text, "$(codex-usage-10)");
   const pending = app.refresh();
   app.dispose();
   await pending;
@@ -179,4 +194,17 @@ test("settings restart cancels the old request and ignores its result; dispose c
   assert.equal(app.timers.size, 0);
   await app.refresh();
   assert.equal(app.requests.length, 3);
+});
+
+test("clicking the status bar toggles its hover without refreshing usage", async () => {
+  const app = host();
+  app.toggleTooltip();
+  assert.deepEqual(app.executed[0], ["workbench.action.showHover"]);
+  assert.equal(app.requests.length, 1);
+  app.toggleTooltip();
+  assert.equal(app.item.tooltip, undefined);
+  assert.equal(app.timeouts.size, 1);
+  assert.equal(app.requests.length, 1);
+  app.dispose();
+  assert.equal(app.timeouts.size, 0);
 });
