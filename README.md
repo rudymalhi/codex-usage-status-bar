@@ -1,15 +1,18 @@
 # Codex Usage Status Bar
 
-A small, dependency-free VS Code extension that shows the percentage of your
-Codex account quota used, for example:
+A small, dependency-free VS Code extension that shows Codex quota usage in the
+status bar using OpenAI's Blossom mark. A clockwise pie fill shows the
+most-used quota window in 10% steps; hover for exact percentages and reset
+times.
 
-```text
-Codex: 5h 24% · 1w 61%
-```
+For accounts with multiple quota windows, the most-used one determines the fill.
+Business accounts with an individual usage budget use that budget for the fill.
 
-Business accounts with an individual usage budget instead show `Codex: 30% used`.
-If the account has both quota windows and a budget, both are displayed.
+The Blossom mark is owned by OpenAI and is used here to identify the Codex
+usage data displayed by this extension. The pie fill is the usage indicator.
+See the [OpenAI brand guidelines](https://openai.com/brand/).
 
+Click the status bar item to open and pin its hover; click it again to close.
 Hover for credits used and remaining, remaining percentages, local reset times,
 and the last refresh time. Credit amounts show up to two decimal places. For
 accounts with an individual budget, remaining credits are the budget limit minus
@@ -24,7 +27,8 @@ budgets, the elapsed percentage is estimated from the preceding calendar month
 in UTC because Codex supplies a reset time but not the period start. Elapsed
 percentages count only the configured working weekdays, using your local timezone.
 Refresh and Settings links are available beneath the card.
-Click to refresh. Usage refreshes every 60 seconds by default. The labels follow
+Usage refreshes every 60 seconds by default. Use **Codex Usage: Refresh** in the
+Command Palette or the Refresh link in the hover to refresh immediately. The labels follow
 the quota window durations returned by Codex; they are not hard-coded.
 
 ## Install
@@ -32,7 +36,7 @@ the quota window durations returned by Codex; they are not hard-coded.
 1. Install the [Codex CLI](https://developers.openai.com/codex/cli) and run
    `codex login` using your ChatGPT account.
 2. In VS Code, run **Extensions: Install from VSIX…** from the Command Palette
-   and select `codex-usage-status-bar-0.1.5.vsix`.
+   and select `codex-usage-status-bar-0.1.6.vsix`.
 3. If VS Code cannot find `codex`, set **Codex Usage: Executable Path** to the
    absolute path printed by `command -v codex` (Windows: `where.exe codex`).
    Use the executable itself, not a command with arguments.

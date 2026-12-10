@@ -3,6 +3,14 @@ const { readRateLimits } = require("./codex-client.cjs");
 const { formatUsage } = require("./usage.cjs");
 const { renderTooltip } = require("./tooltip.cjs");
 
+function renderUsageGlyph(usage) {
+  const sections = usage.card?.sections;
+  if (!sections?.length) return "$(codex-usage-0)";
+  const percent = Math.max(...sections.map(({ used }) => used));
+  const level = Math.min(100, Math.max(0, Math.round(percent / 10) * 10));
+  return `$(codex-usage-${level})`;
+}
+
 function activate(context) {
   const item = vscode.window.createStatusBarItem(
     "codexUsage",
@@ -10,13 +18,39 @@ function activate(context) {
     100,
   );
   item.name = "Codex Usage";
-  item.command = "codexUsage.refresh";
-  item.text = "Codex: loading…";
+  item.command = "codexUsage.toggleTooltip";
+  item.text = "$(codex-usage-0)";
+  item.tooltip = "Loading Codex usage…";
   item.show();
   let timer;
   let activeRequest;
   let disposed = false;
   let lastUsage;
+  let lastError;
+  let tooltipPinned = false;
+  let restoreTooltipTimer;
+
+  function restoreTooltip() {
+    if (lastUsage) {
+      updateTooltip(lastUsage);
+    } else if (lastError) {
+      item.tooltip = `${lastError}\n\nUse Codex Usage: Refresh to retry. Command Palette: Codex Usage: Open Settings.`;
+    } else {
+      item.tooltip = "Loading Codex usage…";
+    }
+  }
+
+  function togglePinnedTooltip() {
+    clearTimeout(restoreTooltipTimer);
+    if (tooltipPinned) {
+      tooltipPinned = false;
+      item.tooltip = undefined;
+      restoreTooltipTimer = setTimeout(restoreTooltip, 150);
+      return;
+    }
+    tooltipPinned = true;
+    void vscode.commands.executeCommand("workbench.action.showHover");
+  }
 
   function updateTooltip(usage) {
     const rendered = renderTooltip(usage, vscode.window.activeColorTheme.kind);
@@ -35,7 +69,6 @@ function activate(context) {
     if (activeRequest || disposed) return;
     const controller = new AbortController();
     activeRequest = controller;
-    item.text = "$(sync~spin) Codex";
     try {
       const config = vscode.workspace.getConfiguration("codexUsage");
       const result = await readRateLimits(config.get("executablePath", "codex"), {
@@ -51,15 +84,17 @@ function activate(context) {
       ]);
       const usage = formatUsage(result, new Date(), workingDays);
       lastUsage = usage;
-      item.text = usage.text;
+      lastError = undefined;
+      item.text = renderUsageGlyph(usage);
       item.backgroundColor = usage.ahead ? new vscode.ThemeColor("statusBarItem.warningBackground") : undefined;
       updateTooltip(usage);
     } catch (error) {
       if (disposed || controller.signal.aborted) return;
       lastUsage = undefined;
-      item.text = "$(warning) Codex";
+      lastError = error.message;
+      item.text = "$(codex-usage-0)";
       item.backgroundColor = undefined;
-      item.tooltip = `${error.message}\n\nClick to retry. Command Palette: Codex Usage: Open Settings.`;
+      item.tooltip = `${error.message}\n\nUse Codex Usage: Refresh to retry. Command Palette: Codex Usage: Open Settings.`;
       item.accessibilityInformation = { label: item.tooltip };
     } finally {
       if (activeRequest === controller) activeRequest = undefined;
@@ -81,6 +116,7 @@ function activate(context) {
   context.subscriptions.push(
     item,
     vscode.commands.registerCommand("codexUsage.refresh", refresh),
+    vscode.commands.registerCommand("codexUsage.toggleTooltip", togglePinnedTooltip),
     vscode.commands.registerCommand("codexUsage.openSettings", () =>
       vscode.commands.executeCommand(
         "workbench.action.openSettings",
@@ -97,6 +133,7 @@ function activate(context) {
       dispose() {
         disposed = true;
         clearInterval(timer);
+        clearTimeout(restoreTooltipTimer);
         activeRequest?.abort();
       },
     },

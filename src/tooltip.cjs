@@ -76,7 +76,9 @@ function renderTooltip(usage, themeKind = 2) {
     { size: 11, color: colors.muted },
   );
   y += 18;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="${y - 8}" viewBox="0 0 320 ${y - 8}" role="img"><title>${escapeXml(usage.tooltip)}</title><g font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">${nodes.join("")}</g></svg>`;
+  const padding = 12;
+  const height = y - 8;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${320 + padding * 2}" height="${height + padding * 2}" viewBox="0 0 ${320 + padding * 2} ${height + padding * 2}" role="img"><title>${escapeXml(usage.tooltip)}</title><g transform="translate(${padding} ${padding})" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">${nodes.join("")}</g></svg>`;
   const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   return [
     `![Codex usage summary](${image})`,
