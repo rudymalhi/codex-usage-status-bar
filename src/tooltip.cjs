@@ -98,9 +98,13 @@ function renderTooltip(usage, themeKind = 2) {
     }
   }
   const gearPath = `M${gearPoints.join("L")}Z M8 5.3A2.7 2.7 0 1 0 8 10.7A2.7 2.7 0 1 0 8 5.3Z`;
-  const headerSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${320 + padding * 2}" height="28" viewBox="0 0 ${320 + padding * 2} 28" role="img"><title>${escapeXml(title)} settings</title><g transform="translate(${padding} ${padding})"><text y="12" fill="${colors.text}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="600">${escapeXml(title)}</text><path d="${gearPath}" transform="translate(304 0)" fill="${colors.muted}" fill-rule="evenodd"/></g></svg>`;
+  const headerSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="24" viewBox="0 0 280 24" role="img"><text x="${padding}" y="19" dominant-baseline="middle" fill="${colors.text}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="600">${escapeXml(title)}</text></svg>`;
   const headerImage = `data:image/svg+xml;base64,${Buffer.from(headerSvg).toString("base64")}`;
-  return `<a href="command:codexUsage.openSettings" title="Open Codex Usage settings"><img src="${headerImage}" alt="${escapeXml(title)} settings"></a><br><img src="${image}" alt="Codex usage summary">`;
+  const settingsSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="16" viewBox="0 0 26 16" role="img"><title>${escapeXml(title)} settings</title><path d="${gearPath}" transform="translate(10 0)" fill="${colors.muted}" fill-rule="evenodd"/></svg>`;
+  const settingsImage = `data:image/svg+xml;base64,${Buffer.from(settingsSvg).toString("base64")}`;
+  const historySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img"><title>View usage history</title><path d="M2 2v12h12M4 11l3-3 2 2 4-5" fill="none" stroke="${colors.muted}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const historyImage = `data:image/svg+xml;base64,${Buffer.from(historySvg).toString("base64")}`;
+  return `<img src="${headerImage}" alt="${escapeXml(title)}" width="280" height="24"><a href="command:codexUsage.showHistory" title="View usage history"><sub><img src="${historyImage}" alt="Usage history" width="16" height="16"></sub></a><a href="command:codexUsage.openSettings" title="Open Codex Usage settings"><sub><img src="${settingsImage}" alt="Settings" width="26" height="16"></sub></a><br><img src="${image}" alt="Codex usage summary">`;
 }
 
 module.exports = { renderTooltip };

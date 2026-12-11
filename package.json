@@ -1,7 +1,7 @@
 {
   "name": "codex-usage-status-bar",
   "displayName": "Codex Usage Status Bar",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "See your Codex account quota usage and reset times in the status bar.",
   "icon": "media/icon.png",
   "categories": [
@@ -112,6 +112,10 @@
       {
         "command": "codexUsage.openSettings",
         "title": "Codex Usage: Open Settings"
+      },
+      {
+        "command": "codexUsage.showHistory",
+        "title": "Codex Usage: Show Usage History"
       }
     ],
     "configuration": {

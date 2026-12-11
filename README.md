@@ -10,7 +10,12 @@ Usage refreshes every 60 seconds. The status bar highlights usage ahead of the
 elapsed quota period. Elapsed time uses configured weekdays and your local
 timezone; individual budget periods are estimated from the preceding calendar
 month in UTC. Credit amounts come from Codex and are never inferred from quota
-percentages.
+percentages. Successful refreshes are saved locally, and **Codex Usage: Show
+Usage History** opens a graph of every recorded snapshot. It defaults to the
+current month, with options for the last 7, 30, or 90 days and all history. It
+always compares the selected range with its previous period. Use the **View
+usage history** link in the tooltip to open it. History is retained in
+extension storage without an automatic time limit.
 
 The OpenAI Blossom mark identifies the displayed Codex data. See the
 [OpenAI brand guidelines](https://openai.com/brand/).
@@ -20,7 +25,7 @@ The OpenAI Blossom mark identifies the displayed Codex data. See the
 1. Install the [Codex CLI](https://developers.openai.com/codex/cli) and run
    `codex login` with your ChatGPT account.
 2. In VS Code, choose **Extensions: Install from VSIX…** and select
-   `codex-usage-status-bar-0.1.8.vsix`.
+   `codex-usage-status-bar-0.1.9.vsix`.
 3. If VS Code cannot find `codex`, set **Codex Usage: Executable Path** to the
    path from `command -v codex` (`where.exe codex` on Windows).
 
@@ -37,9 +42,9 @@ are not supported.
 | `codexUsage.workingDays` | Monday–Friday | Weekdays used for elapsed-time estimates |
 
 Settings are machine-scoped. Set `codexUsage.workingDays` to an empty list to
-disable elapsed-time comparisons. The Command Palette includes **Codex Usage: Refresh**
-and **Codex Usage: Open Settings**. Errors appear in the hover; failed requests
-are retried on the next refresh.
+disable elapsed-time comparisons. The Command Palette includes **Codex Usage:
+Refresh**, **Codex Usage: Show Usage History**, and **Codex Usage: Open Settings**.
+Errors appear in the hover; failed requests are retried on the next refresh.
 
 ## Develop and package
 
@@ -67,6 +72,7 @@ See [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensio
 
 The extension calls `account/rateLimits/read` through
 `codex app-server --listen stdio://`, using the existing Codex CLI login. It
-does not read credential files, start model turns, send workspace contents, or
-store usage history. Requests time out after 20 seconds; concurrent refreshes
+does not read credential files, start model turns, or send workspace contents.
+Usage snapshots are kept on your device in extension global storage and are not
+automatically deleted. Requests time out after 20 seconds; concurrent refreshes
 are skipped. See the [Codex app-server protocol](https://developers.openai.com/codex/app-server).

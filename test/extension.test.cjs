@@ -58,9 +58,11 @@ function host() {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../src/extension.cjs"), "utf8"), {
     module,
     require(name) {
+      if (name === "node:path") return require("node:path");
       if (name === "vscode") return vscode;
       if (name === "./usage.cjs") return { formatUsage };
       if (name === "./tooltip.cjs") return { renderTooltip };
+      if (name === "./history.cjs") return require("../src/history.cjs");
       if (name === "./codex-client.cjs")
         return {
           readRateLimits(executable, { signal }) {
@@ -139,6 +141,7 @@ test("startup renders usage, skips overlapping refreshes, and replaces stale usa
   assert.deepEqual(Array.from(app.item.tooltip.isTrusted.enabledCommands), [
     "codexUsage.refresh",
     "codexUsage.openSettings",
+    "codexUsage.showHistory",
   ]);
   assert.match(app.item.accessibilityInformation.label, /12% used/);
   const dark = app.item.tooltip.value;

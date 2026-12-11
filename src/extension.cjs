@@ -1,7 +1,9 @@
 const vscode = require("vscode");
+const path = require("node:path");
 const { readRateLimits } = require("./codex-client.cjs");
 const { formatUsage } = require("./usage.cjs");
 const { renderTooltip } = require("./tooltip.cjs");
+const { createHistoryStore, renderHistoryHtml } = require("./history.cjs");
 
 function renderUsageGlyph(usage) {
   const sections = usage.card?.sections;
@@ -12,6 +14,9 @@ function renderUsageGlyph(usage) {
 }
 
 function activate(context) {
+  const historyStore = createHistoryStore(
+    context.globalStorageUri ? path.join(context.globalStorageUri.fsPath, "usage-history.jsonl") : undefined,
+  );
   const item = vscode.window.createStatusBarItem(
     "codexUsage",
     vscode.StatusBarAlignment.Right,
@@ -29,6 +34,34 @@ function activate(context) {
   let lastError;
   let tooltipPinned = false;
   let restoreTooltipTimer;
+  let historyPanel;
+
+  async function updateHistoryPanel() {
+    if (!historyPanel) return;
+    const panel = historyPanel;
+    try {
+      const samples = await historyStore.read();
+      if (historyPanel === panel) panel.webview.html = renderHistoryHtml(samples);
+    } catch (error) {
+      if (historyPanel === panel) {
+        panel.webview.html = `<html><body>Could not read usage history: ${String(error.message).replace(/[&<>"']/g, "")}</body></html>`;
+      }
+    }
+  }
+
+  function showHistory() {
+    if (!historyPanel) {
+      historyPanel = vscode.window.createWebviewPanel(
+        "codexUsageHistory",
+        "Codex Usage History",
+        vscode.ViewColumn.One,
+        { enableScripts: true },
+      );
+      historyPanel.onDidDispose(() => { historyPanel = undefined; });
+    }
+    void updateHistoryPanel();
+    historyPanel.reveal(vscode.ViewColumn.One);
+  }
 
   function restoreTooltip() {
     if (lastUsage) {
@@ -57,7 +90,7 @@ function activate(context) {
     if (rendered) {
       const tooltip = new vscode.MarkdownString(rendered, true);
       tooltip.supportHtml = true;
-      tooltip.isTrusted = { enabledCommands: ["codexUsage.refresh", "codexUsage.openSettings"] };
+      tooltip.isTrusted = { enabledCommands: ["codexUsage.refresh", "codexUsage.openSettings", "codexUsage.showHistory"] };
       item.tooltip = tooltip;
     } else {
       item.tooltip = usage.tooltip;
@@ -83,11 +116,17 @@ function activate(context) {
         "Friday",
       ]);
       const usage = formatUsage(result, new Date(), workingDays);
+      try {
+        await historyStore.record(usage);
+      } catch (error) {
+        console.error("Could not store Codex usage history.", error);
+      }
       lastUsage = usage;
       lastError = undefined;
       item.text = renderUsageGlyph(usage);
       item.backgroundColor = usage.ahead ? new vscode.ThemeColor("statusBarItem.warningBackground") : undefined;
       updateTooltip(usage);
+      void updateHistoryPanel();
     } catch (error) {
       if (disposed || controller.signal.aborted) return;
       lastUsage = undefined;
@@ -117,6 +156,7 @@ function activate(context) {
     item,
     vscode.commands.registerCommand("codexUsage.refresh", refresh),
     vscode.commands.registerCommand("codexUsage.toggleTooltip", togglePinnedTooltip),
+    vscode.commands.registerCommand("codexUsage.showHistory", showHistory),
     vscode.commands.registerCommand("codexUsage.openSettings", () =>
       vscode.commands.executeCommand(
         "workbench.action.openSettings",
@@ -124,7 +164,13 @@ function activate(context) {
       ),
     ),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("codexUsage")) restart();
+      if (
+        event.affectsConfiguration("codexUsage.executablePath") ||
+        event.affectsConfiguration("codexUsage.refreshIntervalSeconds") ||
+        event.affectsConfiguration("codexUsage.workingDays")
+      ) {
+        restart();
+      }
     }),
     vscode.window.onDidChangeActiveColorTheme(() => {
       if (lastUsage) updateTooltip(lastUsage);
@@ -132,6 +178,7 @@ function activate(context) {
     {
       dispose() {
         disposed = true;
+        historyPanel?.dispose();
         clearInterval(timer);
         clearTimeout(restoreTooltipTimer);
         activeRequest?.abort();
