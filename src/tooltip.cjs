@@ -41,9 +41,8 @@ function renderTooltip(usage, themeKind = 2) {
       `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${escapeXml(content)}</text>`,
     );
   }
-  text(0, 14, title);
-  nodes.push(`<path d="M0 28H320" stroke="${colors.track}"/>`);
-  let y = 50;
+  nodes.push(`<path d="M0 8H320" stroke="${colors.track}"/>`);
+  let y = 30;
   for (const { label, used, reset, elapsed, ahead, estimated } of sections) {
     text(0, y, label, { weight: 600 });
     if (reset && Number.isFinite(reset.getTime())) {
@@ -76,15 +75,32 @@ function renderTooltip(usage, themeKind = 2) {
     { size: 11, color: colors.muted },
   );
   y += 18;
-  const padding = 12;
+  const padding = 10;
+  const topPadding = 0;
   const height = y - 8;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${320 + padding * 2}" height="${height + padding * 2}" viewBox="0 0 ${320 + padding * 2} ${height + padding * 2}" role="img"><title>${escapeXml(usage.tooltip)}</title><g transform="translate(${padding} ${padding})" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">${nodes.join("")}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${320 + padding * 2}" height="${height + topPadding + padding}" viewBox="0 0 ${320 + padding * 2} ${height + topPadding + padding}" role="img"><title>${escapeXml(usage.tooltip)}</title><g transform="translate(${padding} ${topPadding})" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">${nodes.join("")}</g></svg>`;
   const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
-  return [
-    `![Codex usage summary](${image})`,
-    "",
-    '[↻ Refresh](command:codexUsage.refresh "Refresh usage") &nbsp; · &nbsp; [$(settings-gear) Settings](command:codexUsage.openSettings "Open Codex Usage settings")',
-  ].join("\n");
+  const gearPoints = [];
+  const gearCorners = [
+    [-22.5, 6.4],
+    [-14, 6.4],
+    [-9, 8],
+    [9, 8],
+    [14, 6.4],
+    [22.5, 6.4],
+  ];
+  for (let tooth = 0; tooth < 8; tooth++) {
+    for (const [offset, radius] of gearCorners) {
+      const angle = ((tooth * 45 + offset - 90) * Math.PI) / 180;
+      gearPoints.push(
+        `${(8 + radius * Math.cos(angle)).toFixed(2)},${(8 + radius * Math.sin(angle)).toFixed(2)}`,
+      );
+    }
+  }
+  const gearPath = `M${gearPoints.join("L")}Z M8 5.3A2.7 2.7 0 1 0 8 10.7A2.7 2.7 0 1 0 8 5.3Z`;
+  const headerSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${320 + padding * 2}" height="28" viewBox="0 0 ${320 + padding * 2} 28" role="img"><title>${escapeXml(title)} settings</title><g transform="translate(${padding} ${padding})"><text y="12" fill="${colors.text}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="13" font-weight="600">${escapeXml(title)}</text><path d="${gearPath}" transform="translate(304 0)" fill="${colors.muted}" fill-rule="evenodd"/></g></svg>`;
+  const headerImage = `data:image/svg+xml;base64,${Buffer.from(headerSvg).toString("base64")}`;
+  return `<a href="command:codexUsage.openSettings" title="Open Codex Usage settings"><img src="${headerImage}" alt="${escapeXml(title)} settings"></a><br><img src="${image}" alt="Codex usage summary">`;
 }
 
 module.exports = { renderTooltip };

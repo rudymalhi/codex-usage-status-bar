@@ -34,7 +34,7 @@ function activate(context) {
     if (lastUsage) {
       updateTooltip(lastUsage);
     } else if (lastError) {
-      item.tooltip = `${lastError}\n\nUse Codex Usage: Refresh to retry. Command Palette: Codex Usage: Open Settings.`;
+      item.tooltip = `${lastError}\n\nThe extension will retry automatically, or run Codex Usage: Refresh. Command Palette: Codex Usage: Open Settings.`;
     } else {
       item.tooltip = "Loading Codex usage…";
     }
@@ -94,7 +94,7 @@ function activate(context) {
       lastError = error.message;
       item.text = "$(codex-usage-0)";
       item.backgroundColor = undefined;
-      item.tooltip = `${error.message}\n\nUse Codex Usage: Refresh to retry. Command Palette: Codex Usage: Open Settings.`;
+      item.tooltip = `${error.message}\n\nThe extension will retry automatically, or run Codex Usage: Refresh. Command Palette: Codex Usage: Open Settings.`;
       item.accessibilityInformation = { label: item.tooltip };
     } finally {
       if (activeRequest === controller) activeRequest = undefined;

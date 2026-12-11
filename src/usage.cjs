@@ -133,7 +133,7 @@ function formatUsage(
         "",
         ...creditDetails(limits),
         "",
-        "Click to refresh.",
+        "The extension will retry automatically.",
       ].join("\n"),
     };
   }
@@ -162,7 +162,7 @@ function formatUsage(
       ...creditDetails(limits),
       "",
       `Updated ${now.toLocaleTimeString()}`,
-      "Click to refresh. Settings: Codex Usage.",
+      "Settings: Codex Usage.",
     ].join("\n"),
   };
 }

@@ -1,7 +1,7 @@
 {
   "name": "codex-usage-status-bar",
   "displayName": "Codex Usage Status Bar",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "See your Codex account quota usage and reset times in the status bar.",
   "icon": "media/icon.png",
   "categories": [
@@ -129,7 +129,7 @@
           "minimum": 30,
           "maximum": 3600,
           "scope": "machine",
-          "description": "Seconds between usage refreshes. Use Codex Usage: Refresh to refresh immediately."
+          "description": "Seconds between automatic usage refreshes. Use Codex Usage: Refresh to refresh immediately."
         },
         "codexUsage.workingDays": {
           "type": "array",
