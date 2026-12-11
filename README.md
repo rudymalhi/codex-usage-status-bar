@@ -10,12 +10,15 @@ Usage refreshes every 60 seconds. The status bar highlights usage ahead of the
 elapsed quota period. Elapsed time uses configured weekdays and your local
 timezone; individual budget periods are estimated from the preceding calendar
 month in UTC. Credit amounts come from Codex and are never inferred from quota
-percentages. Successful refreshes are saved locally, and **Codex Usage: Show
-Usage History** opens a graph of every recorded snapshot. It defaults to the
+percentages. History stores the actual credits used for account budgets, so a
+budget change during the period does not rescale recorded consumption.
+Successful refreshes are saved locally, and **Codex Usage: Show Usage History**
+opens a graph of recorded credit usage. It defaults to the
 current month, with options for the last 7, 30, or 90 days and all history. It
 always compares the selected range with its previous period. Use the **View
 usage history** link in the tooltip to open it. History is retained in
-extension storage without an automatic time limit.
+extension storage without an automatic time limit. When multiple rate-limit
+buckets report credits used, the graph can isolate one bucket or overlay them.
 
 The OpenAI Blossom mark identifies the displayed Codex data. See the
 [OpenAI brand guidelines](https://openai.com/brand/).
@@ -25,7 +28,7 @@ The OpenAI Blossom mark identifies the displayed Codex data. See the
 1. Install the [Codex CLI](https://developers.openai.com/codex/cli) and run
    `codex login` with your ChatGPT account.
 2. In VS Code, choose **Extensions: Install from VSIX…** and select
-   `codex-usage-status-bar-0.1.9.vsix`.
+   `codex-usage-status-bar-0.2.0.vsix`.
 3. If VS Code cannot find `codex`, set **Codex Usage: Executable Path** to the
    path from `command -v codex` (`where.exe codex` on Windows).
 

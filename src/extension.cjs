@@ -115,9 +115,10 @@ function activate(context) {
         "Thursday",
         "Friday",
       ]);
-      const usage = formatUsage(result, new Date(), workingDays);
+      const now = new Date();
+      const usage = formatUsage(result, now, workingDays);
       try {
-        await historyStore.record(usage);
+        await historyStore.record(result, now.getTime());
       } catch (error) {
         console.error("Could not store Codex usage history.", error);
       }
