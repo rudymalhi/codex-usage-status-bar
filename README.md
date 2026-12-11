@@ -9,7 +9,10 @@ the Settings icon in its header.
 Usage refreshes every 60 seconds. The status bar highlights usage ahead of the
 elapsed quota period. Elapsed time uses configured weekdays and your local
 timezone; individual budget periods are estimated from the preceding calendar
-month in UTC. Credit amounts come from Codex and are never inferred from quota
+month in UTC. Use **Codex Usage: Set Days Off This Month** to subtract planned
+days off from the remaining working days in the monthly budget estimate. The
+count resets automatically when the local calendar month changes. Credit
+amounts come from Codex and are never inferred from quota
 percentages. History stores the actual credits used for account budgets, so a
 budget change during the period does not rescale recorded consumption.
 Successful refreshes are saved locally, and **Codex Usage: Show Usage History**
@@ -28,7 +31,7 @@ The OpenAI Blossom mark identifies the displayed Codex data. See the
 1. Install the [Codex CLI](https://developers.openai.com/codex/cli) and run
    `codex login` with your ChatGPT account.
 2. In VS Code, choose **Extensions: Install from VSIX…** and select
-   `codex-usage-status-bar-0.2.0.vsix`.
+   `codex-usage-status-bar-0.3.0.vsix`.
 3. If VS Code cannot find `codex`, set **Codex Usage: Executable Path** to the
    path from `command -v codex` (`where.exe codex` on Windows).
 
@@ -46,8 +49,9 @@ are not supported.
 
 Settings are machine-scoped. Set `codexUsage.workingDays` to an empty list to
 disable elapsed-time comparisons. The Command Palette includes **Codex Usage:
-Refresh**, **Codex Usage: Show Usage History**, and **Codex Usage: Open Settings**.
-Errors appear in the hover; failed requests are retried on the next refresh.
+Refresh**, **Codex Usage: Set Days Off This Month**, **Codex Usage: Show Usage
+History**, and **Codex Usage: Open Settings**. Errors appear in the hover; failed
+requests are retried on the next refresh.
 
 ## Develop and package
 

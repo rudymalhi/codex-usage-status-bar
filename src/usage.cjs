@@ -46,7 +46,7 @@ function selectedWeekdays(value) {
   return [...new Set(value.map((day) => WEEKDAYS[day]).filter(Number.isInteger))];
 }
 
-function elapsedOnWorkingDays(start, end, now, workingDays) {
+function elapsedOnWorkingDays(start, end, now, workingDays, daysOff = 0) {
   if (!start || !end || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime())) return null;
   const periodStart = start.getTime();
   const periodEnd = end.getTime();
@@ -68,7 +68,9 @@ function elapsedOnWorkingDays(start, end, now, workingDays) {
       elapsed += Math.max(0, Math.min(current, segmentEnd) - segmentStart);
     }
   }
-  return total > 0 ? (elapsed / total) * 100 : null;
+  const remaining = Math.max(0, total - elapsed - daysOff * 24 * 60 * 60 * 1000);
+  const adjustedTotal = elapsed + remaining;
+  return adjustedTotal > 0 ? (elapsed / adjustedTotal) * 100 : null;
 }
 
 function monthlyStart(reset) {
@@ -88,6 +90,7 @@ function formatUsage(
   result,
   now = new Date(),
   configuredWorkingDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+  daysOffThisMonth = 0,
 ) {
   const workingDays = selectedWeekdays(configuredWorkingDays);
   // Prefer the general Codex bucket, never accidentally display a model-specific quota.
@@ -114,7 +117,8 @@ function formatUsage(
   const budget = limits?.individualLimit;
   if (Number.isFinite(budget?.remainingPercent)) {
     const reset = Number.isFinite(budget.resetsAt) ? new Date(budget.resetsAt * 1000) : null;
-    const elapsed = elapsedOnWorkingDays(monthlyStart(reset), reset, now, workingDays);
+    const daysOff = Number.isInteger(daysOffThisMonth) ? Math.min(31, Math.max(0, daysOffThisMonth)) : 0;
+    const elapsed = elapsedOnWorkingDays(monthlyStart(reset), reset, now, workingDays, daysOff);
     const usedPercent = Math.min(100, Math.max(0, 100 - budget.remainingPercent));
     windows.push({
       label: "Budget",

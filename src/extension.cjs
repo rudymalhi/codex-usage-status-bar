@@ -5,6 +5,12 @@ const { formatUsage } = require("./usage.cjs");
 const { renderTooltip } = require("./tooltip.cjs");
 const { createHistoryStore, renderHistoryHtml } = require("./history.cjs");
 
+const DAYS_OFF_KEY = "codexUsage.daysOffThisMonth";
+
+function monthKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
 function renderUsageGlyph(usage) {
   const sections = usage.card?.sections;
   if (!sections?.length) return "$(codex-usage-0)";
@@ -35,6 +41,39 @@ function activate(context) {
   let tooltipPinned = false;
   let restoreTooltipTimer;
   let historyPanel;
+
+  async function daysOffForMonth(date) {
+    if (!context.globalState) return 0;
+    const month = monthKey(date);
+    const saved = context.globalState.get(DAYS_OFF_KEY);
+    if (saved?.month !== month) {
+      await context.globalState.update(DAYS_OFF_KEY, { month, count: 0 });
+      return 0;
+    }
+    return Number.isInteger(saved.count) ? Math.min(31, Math.max(0, saved.count)) : 0;
+  }
+
+  async function setDaysOffThisMonth() {
+    const currentCount = await daysOffForMonth(new Date());
+    const value = await vscode.window.showInputBox({
+      title: "Days off this month",
+      prompt: "Number of days off to remove from the remaining working days (0–31).",
+      value: String(currentCount),
+      validateInput(input) {
+        return /^(?:0|[1-9]\d*)$/.test(input) && Number(input) <= 31
+          ? undefined
+          : "Enter a whole number from 0 to 31.";
+      },
+    });
+    if (value === undefined) return;
+    await context.globalState?.update(DAYS_OFF_KEY, {
+      month: monthKey(new Date()),
+      count: Number(value),
+    });
+    activeRequest?.abort();
+    activeRequest = undefined;
+    await refresh();
+  }
 
   async function updateHistoryPanel() {
     if (!historyPanel) return;
@@ -116,7 +155,8 @@ function activate(context) {
         "Friday",
       ]);
       const now = new Date();
-      const usage = formatUsage(result, now, workingDays);
+      const daysOff = await daysOffForMonth(now);
+      const usage = formatUsage(result, now, workingDays, daysOff);
       try {
         await historyStore.record(result, now.getTime());
       } catch (error) {
@@ -158,6 +198,7 @@ function activate(context) {
     vscode.commands.registerCommand("codexUsage.refresh", refresh),
     vscode.commands.registerCommand("codexUsage.toggleTooltip", togglePinnedTooltip),
     vscode.commands.registerCommand("codexUsage.showHistory", showHistory),
+    vscode.commands.registerCommand("codexUsage.setDaysOffThisMonth", setDaysOffThisMonth),
     vscode.commands.registerCommand("codexUsage.openSettings", () =>
       vscode.commands.executeCommand(
         "workbench.action.openSettings",
