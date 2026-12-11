@@ -55,6 +55,9 @@ Open the folder in VS Code and press **F5**. Run `npm test` and
 `npm run package` to check and package the extension. Packaging creates a local
 VSIX and does not publish it.
 
+To run the test suite before each commit, enable the repository hook once with
+`git config core.hooksPath .githooks`.
+
 ## Publish
 
 The Marketplace publisher ID is `rudy-malhi`. Register it in the
