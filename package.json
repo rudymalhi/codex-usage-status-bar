@@ -17,8 +17,8 @@
   "main": "./src/extension.cjs",
   "scripts": {
     "test": "node --test test/*.test.cjs",
-    "package": "npx --yes @vscode/vsce@4.1.0 package --no-dependencies --allow-missing-repository",
-    "publish:marketplace": "npm test && npx --yes @vscode/vsce@4.1.0 publish --no-dependencies --allow-missing-repository"
+    "package": "npx --yes @vscode/vsce@4.1.0 package --no-dependencies",
+    "publish:marketplace": "npm test && npx --yes @vscode/vsce@4.1.0 publish --no-dependencies"
   },
   "contributes": {
     "icons": {
@@ -166,5 +166,9 @@
       "supported": true
     },
     "virtualWorkspaces": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rudymalhi/codex-usage-status-bar.git"
   }
 }

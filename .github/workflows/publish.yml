@@ -29,7 +29,19 @@ jobs:
             echo "Run this workflow on tag v$version, matching package.json."
             exit 1
           fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Test
         run: npm test
-      - name: Package and publish to VS Code Marketplace
-        run: npx --yes @vscode/vsce@4.1.0 publish --oidc --no-dependencies --allow-missing-repository
+      - name: Package extension
+        run: npx --yes @vscode/vsce@4.1.0 package --no-dependencies --out "codex-usage-status-bar-${VERSION}.vsix"
+      - name: Publish to VS Code Marketplace
+        run: npx --yes @vscode/vsce@4.1.0 publish --packagePath "codex-usage-status-bar-${VERSION}.vsix" --oidc
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "::error::Configure the OVSX_PAT repository secret to publish to Open VSX."
+            exit 1
+          fi
+          npx --yes ovsx@1.3.0 publish "codex-usage-status-bar-${VERSION}.vsix"

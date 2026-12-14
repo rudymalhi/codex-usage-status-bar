@@ -78,6 +78,11 @@ For GitHub releases, configure Marketplace Trusted Publishing for this
 repository and `publish.yml`, then push a tag matching `package.json`'s version.
 See [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace).
 
+The same release workflow publishes the packaged VSIX to Open VSX. Before the
+first release, sign the Open VSX Publisher Agreement, create the `rudy-malhi`
+namespace, generate an Open VSX access token, and save it as the repository
+secret `OVSX_PAT`. The workflow publishes to both registries from the same VSIX.
+
 ## Privacy and protocol
 
 The extension calls `account/rateLimits/read` through
