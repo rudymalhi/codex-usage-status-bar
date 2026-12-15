@@ -31,7 +31,7 @@ The OpenAI Blossom mark identifies the displayed Codex data. See the
 1. Install the [Codex CLI](https://developers.openai.com/codex/cli) and run
    `codex login` with your ChatGPT account.
 2. In VS Code, choose **Extensions: Install from VSIX…** and select
-   `codex-usage-status-bar-0.3.0.vsix`.
+   `codex-usage-status-bar-0.3.1.vsix`.
 3. If VS Code cannot find `codex`, set **Codex Usage: Executable Path** to the
    path from `command -v codex` (`where.exe codex` on Windows).
 
