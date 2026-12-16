@@ -78,10 +78,15 @@ For GitHub releases, configure Marketplace Trusted Publishing for this
 repository and `publish.yml`, then push a tag matching `package.json`'s version.
 See [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace).
 
-The same release workflow publishes the packaged VSIX to Open VSX. Before the
-first release, sign the Open VSX Publisher Agreement, create the `rudy-malhi`
-namespace, generate an Open VSX access token, and save it as the repository
-secret `OVSX_PAT`. The workflow publishes to both registries from the same VSIX.
+The release workflow also publishes the same VSIX to Open VSX through
+[Trusted Publishing](https://github.com/eclipse-openvsx/openvsx/wiki/Trusted-Publishing).
+In Open VSX under **Settings → Trusted Publishers**, select the `rudy-malhi`
+namespace and the `codex-usage-status-bar` extension. Register `rudymalhi` as
+the GitHub owner, `codex-usage-status-bar` as the repository, and `publish.yml`
+as the workflow filename. Leave the environment field empty.
+
+Open VSX requires a signed Publisher Agreement, ownership of the namespace,
+and an active version of the extension before you can register a trusted publisher.
 
 ## Privacy and protocol
 
