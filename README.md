@@ -78,6 +78,10 @@ For GitHub releases, configure Marketplace Trusted Publishing for this
 repository and `publish.yml`, then push a tag matching `package.json`'s version.
 See [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension#secure-automated-publishing-to-visual-studio-marketplace).
 
+To publish an existing tag manually, open **Actions → Publish extension → Run
+workflow** on `main` and enter the tag, such as `v0.3.1`. The tag must match the
+version in its `package.json`.
+
 The release workflow also publishes the same VSIX to Open VSX through
 [Trusted Publishing](https://github.com/eclipse-openvsx/openvsx/wiki/Trusted-Publishing).
 In Open VSX under **Settings → Trusted Publishers**, select the `rudy-malhi`

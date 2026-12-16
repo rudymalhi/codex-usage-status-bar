@@ -5,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag, such as v0.3.1. Required when running from a branch.'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -15,18 +20,20 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      RELEASE_REF: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && env.RELEASE_REF || '' }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
       - name: Check release tag
-        env:
-          RELEASE_REF: ${{ github.ref }}
         run: |
           version=$(node -p "require('./package.json').version")
           if [ "$RELEASE_REF" != "refs/tags/v$version" ]; then
-            echo "Run this workflow on tag v$version, matching package.json."
+            echo "::error::Select release tag v$version to match package.json."
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
