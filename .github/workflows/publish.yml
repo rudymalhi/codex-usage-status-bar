@@ -35,6 +35,13 @@ jobs:
       - name: Package extension
         run: npx --yes @vscode/vsce@4.1.0 package --no-dependencies --out "codex-usage-status-bar-${VERSION}.vsix"
       - name: Publish to VS Code Marketplace
+        id: publish_marketplace
+        continue-on-error: true
         run: npx --yes @vscode/vsce@4.1.0 publish --packagePath "codex-usage-status-bar-${VERSION}.vsix" --oidc
       - name: Publish to Open VSX
         run: npx --yes ovsx@1.3.0 publish "codex-usage-status-bar-${VERSION}.vsix" --trusted-publishing
+      - name: Report VS Code Marketplace publish failure
+        if: ${{ !cancelled() && steps.publish_marketplace.outcome == 'failure' }}
+        run: |
+          echo "::error::Publishing to VS Code Marketplace failed. See the publish step logs for details."
+          exit 1
